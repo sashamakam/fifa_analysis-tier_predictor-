@@ -1,2 +1,11 @@
 # Local SQLite database: too large for standard GitHub repositories.
 database.sqlite
+
+artifacts/
+.vscode/
+.DS_Store
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+flagged/
+.env*

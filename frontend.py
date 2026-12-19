@@ -4,6 +4,8 @@ Collects all 11 input fields, sends them to the FastAPI backend
 running at http://localhost:8000/predict, and shows the result.
 """
 
+import os
+
 import requests
 import gradio as gr
 
@@ -30,13 +32,16 @@ def predict_tier(squad_avg_rating, squad_min_rating, squad_rating_std, rating_ra
 
     try:
         response = requests.post(API_URL, json=payload, timeout=5)
+        if response.status_code == 422:
+            detail = response.json().get("detail")
+            return detail if isinstance(detail, str) else "Check all eleven inputs."
         response.raise_for_status()
         result = response.json()
         tier = result["predicted_tier"]
         probs = result["probabilities"]
         probs_text = "\n".join([f"{k}: {v:.1%}" for k, v in probs.items()])
         return f"Predicted Tier: {tier}\n\n{probs_text}"
-    except Exception as e:
+    except (requests.RequestException, ValueError, KeyError) as e:
         return f"Error calling API: {e}"
 
 
@@ -61,4 +66,4 @@ demo = gr.Interface(
 )
 
 if __name__ == "__main__":
-    demo.launch()
+    demo.launch(share=os.getenv("GRADIO_SHARE", "").lower() == "true")
